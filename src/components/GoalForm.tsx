@@ -3,7 +3,15 @@
 import { useState } from 'react'
 import { Form } from 'react-bootstrap'
 import { blankGoal } from '@/data/example'
-import { formatBRL, formatTime, parseBRL, parseTime, type Goal, type Tracking } from '@/domain'
+import {
+  ALL_CONTRIBUTIONS_UNIT,
+  formatBRL,
+  formatTime,
+  parseBRL,
+  parseTime,
+  type Goal,
+  type Tracking,
+} from '@/domain'
 import { useJourney } from '@/state/JourneyProvider'
 import { CheckField, SelectField, TextField, toNum } from './fields'
 import { FormModal } from './ui'
@@ -98,6 +106,14 @@ export function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => 
         </div>
       </div>
 
+      {g.tracking === 'financeiro' && (
+        <CheckField
+          id="g-all"
+          label="Somar todos os aportes realizados do período (meta total do ano)"
+          checked={g.unit === ALL_CONTRIBUTIONS_UNIT}
+          onChange={(v) => set('unit', v ? ALL_CONTRIBUTIONS_UNIT : '')}
+        />
+      )}
       {(g.tracking === 'quantidade' || g.tracking === 'frequencia' || g.tracking === 'financeiro') && (
         <div className="row">
           <div className={g.tracking === 'financeiro' ? 'col-12' : 'col-md-6'}>

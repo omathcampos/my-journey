@@ -6,6 +6,9 @@ import type { Area, Cycle, Goal, JourneyData, Window } from './types'
 
 export const cycleWindow = (c: Cycle): Window => ({ start: c.start, end: c.end })
 
+/** A financial goal with this unit sums every realized contribution of the window, not only the ones linked to it. */
+export const ALL_CONTRIBUTIONS_UNIT = '*'
+
 /** Progress of one goal in 0..1 inside the window. */
 export function goalProgress(goal: Goal, data: JourneyData, w: Window): number {
   switch (goal.tracking) {
@@ -26,7 +29,12 @@ export function goalProgress(goal: Goal, data: JourneyData, w: Window): number {
     case 'financeiro': {
       if (goal.target <= 0) return 0
       const saved = data.contributions
-        .filter((c) => c.goalId === goal.id && c.status === 'realizado' && monthInWindow(c.month, w))
+        .filter(
+          (c) =>
+            (goal.unit === ALL_CONTRIBUTIONS_UNIT || c.goalId === goal.id) &&
+            c.status === 'realizado' &&
+            monthInWindow(c.month, w),
+        )
         .reduce((s, c) => s + c.amountCents, 0)
       return clamp01(saved / goal.target)
     }

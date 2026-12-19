@@ -145,6 +145,23 @@ describe('goalProgress', () => {
     }
     expect(goalProgress(goal({ tracking: 'financeiro', target: 400_00 }), d, W)).toBe(0.25)
   })
+  it('financeiro with the all-contributions unit sums every realized contribution', () => {
+    const c = (id: string, goalId: string | null, status: 'planejado' | 'realizado') => ({
+      id,
+      goalId,
+      month: '2027-01',
+      amountCents: 100_00,
+      kind: 'regular' as const,
+      status,
+      note: '',
+    })
+    const d: JourneyData = {
+      ...emptyData(),
+      contributions: [c('1', 'g', 'realizado'), c('2', 'other', 'realizado'), c('3', null, 'planejado')],
+    }
+    expect(goalProgress(goal({ tracking: 'financeiro', target: 400_00, unit: '*' }), d, W)).toBe(0.5)
+    expect(goalProgress(goal({ tracking: 'financeiro', target: 400_00 }), d, W)).toBe(0.25)
+  })
   it('conclusao: 0 or 1', () => {
     expect(goalProgress(goal({ tracking: 'conclusao' }), emptyData(), W)).toBe(0)
     expect(goalProgress(goal({ tracking: 'conclusao', status: 'concluida' }), emptyData(), W)).toBe(1)
