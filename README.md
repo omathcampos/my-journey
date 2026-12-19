@@ -27,7 +27,7 @@ Teste visual rápido (precisa do app em modo local rodando na porta 3111): `NODE
 - Etapa 1 (auditoria): `docs/ETAPA-1-AUDITORIA.md`.
 - Etapa 2 (arquitetura): `docs/ETAPA-2-ARQUITETURA.md`.
 - Etapas 3 a 5 (fundação, MVP e expansão): implementadas — dashboard, metas, atividades (hábitos, corridas, registros), financeiro, calendário, relatórios (comparação de ciclos, mês a mês, revisão mensal), conquistas e configurações, tudo editável pela interface.
-- Banco: migration `0021` escrita e testada, **ainda não aplicada** (`docs/MIGRATION-0021.md`).
+- Banco: migration `0021` escrita e testada,aplicada em 19/12/2026 (`docs/MIGRATION-0021.md`).
 
 ## Calendário (centro de registro e planejamento)
 

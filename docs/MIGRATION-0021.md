@@ -1,6 +1,6 @@
-# Migration 0021: `journey_base` (aguardando aprovação)
+# Migration 0021: `journey_base` (aplicada em 19/12/2026)
 
-Arquivo: `supabase/migrations/0021_journey_base.sql`. **Não aplicada.**
+Arquivo: `supabase/migrations/0021_journey_base.sql`. **Aplicada no Supabase após aprovação.** Conferido: 11 tabelas, RLS ligada e 4 políticas em cada, `anon` sem acesso; nenhum alerta novo do advisor.
 
 ## O que faz
 
