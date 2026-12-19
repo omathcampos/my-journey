@@ -840,3 +840,50 @@ a {
   border: 0;
   cursor: pointer;
 }
+
+/* ---------- goal detail ---------- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  background: var(--surface-2);
+  border-radius: 14px;
+  padding: 14px;
+}
+.goal-card {
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+  text-align: left;
+}
+.goal-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dropdown-toggle::after {
+  display: none;
+}
+.min-w-0 {
+  min-width: 0;
+}
+.goal-panel .offcanvas-body {
+  padding-bottom: 88px;
+}
+.btn-reset {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+}
+.btn-reset:hover {
+  color: var(--primary);
+}
