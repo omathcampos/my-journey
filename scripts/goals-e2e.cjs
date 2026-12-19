@@ -5,7 +5,10 @@ require('fs').mkdirSync('test-results/shots', { recursive: true })
 ;(async () => {
   const b = await chromium.launch()
   const errors = []
-  for (const [name, vp] of [['desktop', { width: 1280, height: 860 }], ['mobile', { width: 390, height: 844 }]]) {
+  for (const [name, vp] of [
+    ['desktop', { width: 1280, height: 860 }],
+    ['mobile', { width: 390, height: 844 }],
+  ]) {
     const p = await (await b.newContext({ viewport: vp, colorScheme: 'dark' })).newPage()
     p.on('pageerror', (e) => errors.push(e.message))
     await p.goto('http://localhost:3111/')
@@ -25,4 +28,7 @@ require('fs').mkdirSync('test-results/shots', { recursive: true })
   console.log('errors:', errors)
   await b.close()
   assert.equal(errors.length, 0)
-})().catch((e) => { console.error(e); process.exit(1) })
+})().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

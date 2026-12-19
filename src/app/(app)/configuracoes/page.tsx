@@ -120,16 +120,18 @@ export default function SettingsPage() {
         ))}
       </section>
 
-      <section className="surface" aria-label="Dados de exemplo">
-        <h2 className="section-title">Começar com um exemplo</h2>
-        <p className="muted">
-          Adiciona um ciclo, as cinco áreas e algumas metas genéricas. Tudo é editável e pode ser apagado.
-        </p>
-        <Button variant="outline-secondary" onClick={() => void loadExample()}>
-          <Sparkles size={16} className="me-1" />
-          Carregar exemplo
-        </Button>
-      </section>
+      {data.areas.length === 0 && data.goals.length === 0 && data.cycles.length === 0 && (
+        <section className="surface" aria-label="Dados de exemplo">
+          <h2 className="section-title">Começar com um exemplo</h2>
+          <p className="muted">
+            Adiciona um ciclo, as cinco áreas e algumas metas genéricas. Tudo é editável e pode ser apagado.
+          </p>
+          <Button variant="outline-secondary" onClick={() => void loadExample()}>
+            <Sparkles size={16} className="me-1" />
+            Carregar exemplo
+          </Button>
+        </section>
+      )}
 
       {cycleEdit && (
         <CycleForm cycle={cycleEdit === 'new' ? null : cycleEdit} onClose={() => setCycleEdit(null)} />
