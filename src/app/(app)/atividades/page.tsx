@@ -1,8 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { Button, Nav } from 'react-bootstrap'
 import { Check, Flame, Pause, Pencil, Play, Plus, Trash2, Trophy } from 'lucide-react'
+import { ActivityForm, ActivityItem } from '@/components/activities'
+import { RunForm } from '@/components/RunForm'
 import { CheckField, SelectField, TextField, toNum } from '@/components/fields'
 import { fmtDate } from '@/components/format'
 import { ConfirmDialog, Empty, FormModal, PageHeader, ProgressBar } from '@/components/ui'
@@ -22,7 +25,7 @@ import {
   weekStart,
   addDays,
   type Habit,
-  type LogEntry,
+  sortActivities,
   type Run,
 } from '@/domain'
 import { useJourney } from '@/state/JourneyProvider'
@@ -333,227 +336,36 @@ function Runs() {
   )
 }
 
-function RunForm({ run, onClose }: { run: Run | null; onClose: () => void }) {
-  const { save } = useJourney()
-  const [date, setDate] = useState(run?.date ?? todayISO())
-  const [dist, setDist] = useState(run ? String(run.distanceKm) : '')
-  const [time, setTime] = useState(run ? formatTime(run.timeSec) : '')
-  const [kind, setKind] = useState<Run['kind']>(run?.kind ?? 'treino')
-  const [race, setRace] = useState(run?.raceName ?? '')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const submit = async () => {
-    const e: Record<string, string> = {}
-    const d = toNum(dist)
-    const t = parseTime(time)
-    if (!(d > 0)) e.dist = 'Informe a distância em km.'
-    if (t === null || t <= 0) e.time = 'Use mm:ss ou h:mm:ss.'
-    if (!date) e.date = 'Informe a data.'
-    setErrors(e)
-    if (Object.keys(e).length) return false
-    return save(
-      'runs',
-      {
-        id: run?.id ?? newId(),
-        goalId: run?.goalId ?? null,
-        date,
-        distanceKm: d,
-        timeSec: t!,
-        kind,
-        raceName: kind === 'prova' ? race.trim() : '',
-      },
-      run ? 'Corrida atualizada.' : 'Corrida registrada.',
-    )
-  }
-  const pace = (() => {
-    const d = toNum(dist)
-    const t = parseTime(time)
-    return d > 0 && t ? formatPace(paceSecPerKm(d, t)) : null
-  })()
-  return (
-    <FormModal show title={run ? 'Editar corrida' : 'Nova corrida'} onClose={onClose} onSubmit={submit}>
-      <TextField id="r-date" type="date" label="Data" value={date} onChange={setDate} error={errors.date} />
-      <div className="row">
-        <div className="col-6">
-          <TextField
-            id="r-dist"
-            label="Distância (km)"
-            value={dist}
-            onChange={setDist}
-            error={errors.dist}
-            inputMode="decimal"
-          />
-        </div>
-        <div className="col-6">
-          <TextField
-            id="r-time"
-            label="Tempo"
-            placeholder="50:00"
-            value={time}
-            onChange={setTime}
-            error={errors.time}
-          />
-        </div>
-      </div>
-      {pace && (
-        <p className="muted">
-          Ritmo: <strong>{pace}</strong>
-        </p>
-      )}
-      <SelectField
-        id="r-kind"
-        label="Tipo"
-        value={kind}
-        onChange={(v) => setKind(v as Run['kind'])}
-        options={[
-          { value: 'treino', label: 'Treino' },
-          { value: 'prova', label: 'Prova (vale para RP)' },
-        ]}
-      />
-      {kind === 'prova' && <TextField id="r-race" label="Nome da prova" value={race} onChange={setRace} />}
-    </FormModal>
-  )
-}
-
 /* ------------------------------------------------------------------ registros */
 
 function Logs() {
-  const { data, save, remove } = useJourney()
-  const [editing, setEditing] = useState<LogEntry | 'new' | null>(null)
-  const [deleting, setDeleting] = useState<LogEntry | null>(null)
-  const logs = [...data.logs].sort((a, b) => b.date.localeCompare(a.date))
-  const goalName = (id: string | null) => data.goals.find((g) => g.id === id)?.title
+  const { data } = useJourney()
+  const [adding, setAdding] = useState(false)
+  const logs = sortActivities(data.logs).reverse()
   return (
     <>
-      <div className="mb-3">
-        <Button onClick={() => setEditing('new')}>
+      <div className="mb-3 d-flex gap-2 flex-wrap">
+        <Button onClick={() => setAdding(true)}>
           <Plus size={16} className="me-1" />
-          Novo registro
+          Nova atividade
         </Button>
+        <Link href="/calendario" className="btn btn-outline-secondary">
+          Ver no calendário
+        </Link>
       </div>
+      <p className="muted small">
+        É o mesmo registro do calendário: criar, concluir ou corrigir aqui aparece lá, nas metas e no
+        dashboard.
+      </p>
       <div className="surface">
         {logs.length === 0 && (
-          <Empty
-            title="Nenhum registro"
-            hint="Registre treinos de força, estudos, leituras e qualquer progresso."
-          />
+          <Empty title="Nenhuma atividade" hint="Registre treinos, estudos, devocionais e compromissos." />
         )}
         {logs.map((l) => (
-          <div className="row-item" key={l.id}>
-            <div className="row-main">
-              <div className="row-title">
-                {l.kind}
-                {l.amount ? ` · ${l.amount}` : ''}
-                {l.durationMin ? ` · ${l.durationMin} min` : ''}
-              </div>
-              <div className="muted small">
-                {fmtDate(l.date)}
-                {goalName(l.goalId) ? ` · ${goalName(l.goalId)}` : ''}
-                {l.note ? ` · ${l.note}` : ''}
-              </div>
-            </div>
-            <button className="icon-btn" aria-label="Editar registro" onClick={() => setEditing(l)}>
-              <Pencil size={17} />
-            </button>
-            <button className="icon-btn danger" aria-label="Excluir registro" onClick={() => setDeleting(l)}>
-              <Trash2 size={17} />
-            </button>
-          </div>
+          <ActivityItem key={l.id} l={l} showDate />
         ))}
       </div>
-      {editing && <LogEntryForm log={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
-      <ConfirmDialog
-        show={!!deleting}
-        title="Excluir registro?"
-        body="O progresso das metas vinculadas será recalculado."
-        onCancel={() => setDeleting(null)}
-        onConfirm={async () => {
-          if (deleting) await remove('logs', deleting.id, 'Registro excluído.')
-          setDeleting(null)
-        }}
-      />
+      {adding && <ActivityForm activity={null} onClose={() => setAdding(false)} />}
     </>
-  )
-}
-
-function LogEntryForm({ log, onClose }: { log: LogEntry | null; onClose: () => void }) {
-  const { data, save } = useJourney()
-  const [l, setL] = useState<LogEntry>(
-    log ?? { id: newId(), goalId: null, date: todayISO(), kind: '', durationMin: 0, amount: 1, note: '' },
-  )
-  const [amount, setAmount] = useState(String(l.amount))
-  const [dur, setDur] = useState(l.durationMin ? String(l.durationMin) : '')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const submit = async () => {
-    const e: Record<string, string> = {}
-    if (!l.kind.trim()) e.kind = 'Diga o que foi feito.'
-    if (!l.date) e.date = 'Informe a data.'
-    const a = toNum(amount)
-    if (Number.isNaN(a)) e.amount = 'Número inválido.'
-    const d = dur ? toNum(dur) : 0
-    if (Number.isNaN(d)) e.dur = 'Número inválido.'
-    setErrors(e)
-    if (Object.keys(e).length) return false
-    return save(
-      'logs',
-      { ...l, kind: l.kind.trim(), amount: a, durationMin: Math.round(d) },
-      log ? 'Registro atualizado.' : 'Registro criado.',
-    )
-  }
-  return (
-    <FormModal show title={log ? 'Editar registro' : 'Novo registro'} onClose={onClose} onSubmit={submit}>
-      <TextField
-        id="l-kind"
-        label="O que foi feito"
-        value={l.kind}
-        onChange={(v) => setL({ ...l, kind: v })}
-        error={errors.kind}
-        placeholder="Treino de força, leitura, estudo…"
-      />
-      <TextField
-        id="l-date"
-        type="date"
-        label="Data"
-        value={l.date}
-        onChange={(v) => setL({ ...l, date: v })}
-        error={errors.date}
-      />
-      <div className="row">
-        <div className="col-6">
-          <TextField
-            id="l-amount"
-            label="Quantidade"
-            value={amount}
-            onChange={setAmount}
-            error={errors.amount}
-            inputMode="decimal"
-          />
-        </div>
-        <div className="col-6">
-          <TextField
-            id="l-dur"
-            label="Duração (min)"
-            value={dur}
-            onChange={setDur}
-            error={errors.dur}
-            inputMode="numeric"
-          />
-        </div>
-      </div>
-      <SelectField
-        id="l-goal"
-        label="Meta (opcional)"
-        value={l.goalId ?? ''}
-        onChange={(v) => setL({ ...l, goalId: v || null })}
-        options={[
-          { value: '', label: 'Nenhuma' },
-          ...data.goals
-            .filter(
-              (g) => g.status !== 'arquivada' && (g.tracking === 'quantidade' || g.tracking === 'frequencia'),
-            )
-            .map((g) => ({ value: g.id, label: g.title })),
-        ]}
-      />
-      <TextField id="l-note" label="Observação" value={l.note} onChange={(v) => setL({ ...l, note: v })} />
-    </FormModal>
   )
 }

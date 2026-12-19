@@ -1,4 +1,5 @@
 import { clamp01, inWindow, monthInWindow } from './dates'
+import { countsForProgress } from './activities'
 import { habitAdherence } from './habits'
 import { personalRecord } from './running'
 import type { Area, Cycle, Goal, JourneyData, Window } from './types'
@@ -11,13 +12,15 @@ export function goalProgress(goal: Goal, data: JourneyData, w: Window): number {
     case 'quantidade': {
       if (goal.target <= 0) return 0
       const sum = data.logs
-        .filter((l) => l.goalId === goal.id && inWindow(l.date, w))
+        .filter((l) => l.goalId === goal.id && countsForProgress(l) && inWindow(l.date, w))
         .reduce((s, l) => s + l.amount, 0)
       return clamp01(sum / goal.target)
     }
     case 'frequencia': {
       if (goal.target <= 0) return 0
-      const n = data.logs.filter((l) => l.goalId === goal.id && inWindow(l.date, w)).length
+      const n = data.logs.filter(
+        (l) => l.goalId === goal.id && countsForProgress(l) && inWindow(l.date, w),
+      ).length
       return clamp01(n / goal.target)
     }
     case 'financeiro': {

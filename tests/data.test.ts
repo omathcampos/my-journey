@@ -3,7 +3,7 @@ import { MemoryApi } from '@/data/memoryApi'
 import { exampleData } from '@/data/example'
 import { mappers } from '@/data/mappers'
 import type { Collection } from '@/data/api'
-import { emptyData, overallProgress } from '@/domain'
+import { blankActivity, emptyData, overallProgress } from '@/domain'
 
 describe('MemoryApi', () => {
   it('upserts, replaces and removes items', async () => {
@@ -19,7 +19,7 @@ describe('MemoryApi', () => {
 
   it('deleting a goal unlinks its records instead of deleting them', async () => {
     const d = emptyData()
-    d.logs.push({ id: 'l', goalId: 'g', date: '2027-01-01', kind: 'x', durationMin: 0, amount: 1, note: '' })
+    d.logs.push(blankActivity('l', '2027-01-01', { goalId: 'g', title: 'x' }))
     d.contributions.push({
       id: 'c',
       goalId: 'g',
@@ -106,15 +106,17 @@ describe('row mappers', () => {
       rating: 7,
     })
     ex.achievements.push({ id: 'ac', date: '2027-01-01', title: 't', goalId: null, kind: 'marco' })
-    ex.logs.push({
-      id: 'lg',
-      goalId: null,
-      date: '2027-01-02',
-      kind: 'Força',
-      durationMin: 40,
-      amount: 1,
-      note: '',
-    })
+    ex.logs.push(
+      blankActivity('lg', '2027-01-02', {
+        title: 'Força',
+        durationMin: 40,
+        time: '07:30',
+        areaId: ex.areas[1]!.id,
+        seriesId: 'aaaaaaaa-0000-0000-0000-000000000000',
+        status: 'planejada',
+        type: 'treino',
+      }),
+    )
     for (const c of Object.keys(ex) as Collection[]) {
       for (const item of ex[c]) {
         const row = mappers[c].toRow(item as never)

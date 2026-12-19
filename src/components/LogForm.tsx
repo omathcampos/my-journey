@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { newId } from '@/data/api'
-import { formatBRL, parseBRL, todayISO, type Goal } from '@/domain'
+import { blankActivity, formatBRL, parseBRL, todayISO, type Goal } from '@/domain'
 import { useJourney } from '@/state/JourneyProvider'
 import { TextField, toNum } from './fields'
 import { FormModal } from './ui'
@@ -39,15 +39,15 @@ export function ProgressForm({ goal, onClose }: { goal: Goal; onClose: () => voi
     if (!(n > 0)) return (setError('Informe uma quantidade maior que zero.'), false)
     return save(
       'logs',
-      {
-        id: newId(),
+      blankActivity(newId(), date, {
         goalId: goal.id,
-        date,
-        kind: goal.title,
-        durationMin: 0,
+        areaId: goal.areaId,
+        title: goal.title,
+        type: 'outro',
+        status: 'realizada',
         amount: goal.tracking === 'frequencia' ? 1 : n,
         note,
-      },
+      }),
       'Progresso registrado.',
     )
   }

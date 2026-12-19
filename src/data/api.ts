@@ -8,6 +8,8 @@ export interface Api {
   load(): Promise<JourneyData>
   upsert<K extends Collection>(collection: K, item: Item<K>): Promise<void>
   remove(collection: Collection, id: string): Promise<void>
+  upsertMany<K extends Collection>(collection: K, items: Item<K>[]): Promise<void>
+  removeMany(collection: Collection, ids: string[]): Promise<void>
 }
 
 export const newId = (): string =>

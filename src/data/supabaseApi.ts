@@ -48,4 +48,24 @@ export class SupabaseApi implements Api {
     const { error } = await this.db.from(mappers[collection].table).delete().eq('id', id)
     fail(error, `excluir ${mappers[collection].table}`)
   }
+
+  async upsertMany<K extends Collection>(collection: K, items: Item<K>[]): Promise<void> {
+    if (items.length === 0) return
+    const mp = mappers[collection]
+    if (collection === 'goals') {
+      for (const item of items) await this.upsert(collection, item)
+      return
+    }
+    for (let i = 0; i < items.length; i += 200) {
+      const chunk = items.slice(i, i + 200).map((x) => mp.toRow(x as never))
+      const { error } = await this.db.from(mp.table).upsert(chunk)
+      fail(error, `salvar ${mp.table}`)
+    }
+  }
+
+  async removeMany(collection: Collection, ids: string[]): Promise<void> {
+    if (ids.length === 0) return
+    const { error } = await this.db.from(mappers[collection].table).delete().in('id', ids)
+    fail(error, `excluir ${mappers[collection].table}`)
+  }
 }

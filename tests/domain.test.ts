@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  blankActivity,
   emptyData,
   formatPace,
   formatTime,
@@ -61,15 +62,12 @@ const goal = (p: Partial<Goal>): Goal => ({
   cycleIds: ['c1'],
   ...p,
 })
-const log = (goalId: string, date: string, amount = 1) => ({
-  id: `${goalId}${date}`,
-  goalId,
-  date,
-  kind: 'x',
-  durationMin: 0,
-  amount,
-  note: '',
-})
+const log = (
+  goalId: string,
+  date: string,
+  amount = 1,
+  status: 'planejada' | 'realizada' | 'cancelada' = 'realizada',
+) => blankActivity(`${goalId}${date}${status}`, date, { goalId, amount, title: 'x', status })
 const run = (
   id: string,
   kind: 'treino' | 'prova',
@@ -104,6 +102,18 @@ describe('goalProgress', () => {
     }
     expect(goalProgress(goal({ target: 20 }), d, W)).toBe(0.6)
     expect(goalProgress(goal({ target: 10 }), d, W)).toBe(1)
+  })
+  it('planned and cancelled activities do not count toward goals', () => {
+    const d: JourneyData = {
+      ...emptyData(),
+      logs: [
+        log('g', '2027-02-01', 5),
+        log('g', '2027-02-02', 5, 'planejada'),
+        log('g', '2027-02-03', 5, 'cancelada'),
+      ],
+    }
+    expect(goalProgress(goal({ target: 10 }), d, W)).toBe(0.5)
+    expect(goalProgress(goal({ tracking: 'frequencia', target: 3 }), d, W)).toBeCloseTo(1 / 3)
   })
   it('frequencia: counts entries', () => {
     const d = { ...emptyData(), logs: [log('g', '2027-02-01'), log('g', '2027-02-02')] }

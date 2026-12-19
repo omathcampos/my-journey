@@ -1,8 +1,10 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Button } from 'react-bootstrap'
 import { Check, Flame, Sparkles, Target } from 'lucide-react'
+import { ActivityItem, QuickAdd } from '@/components/activities'
 import { Empty, PageHeader, ProgressBar, ProgressRing, Skeleton } from '@/components/ui'
 import { newId } from '@/data/api'
 import {
@@ -16,6 +18,7 @@ import {
   habitStreak,
   isDoneOn,
   overallProgress,
+  sortActivities,
   percent,
   formatPace,
   paceSecPerKm,
@@ -26,6 +29,7 @@ import { useJourney } from '@/state/JourneyProvider'
 import { fmtDate, goalTargetText } from '@/components/format'
 
 export default function DashboardPage() {
+  const router = useRouter()
   const { data, cycle, loading, error, today, save, remove, loadExample } = useJourney()
 
   if (loading)
@@ -81,6 +85,10 @@ export default function DashboardPage() {
   const habits = data.habits.filter((h) => !h.paused)
   const runs = data.runs.filter((r) => inWindow(r.date, w))
   const fin = financeSummary(data.contributions, w)
+  const agenda = sortActivities(data.logs.filter((l) => l.status === 'planejada' && l.date <= today)).filter(
+    (l) => l.date === today || l.date < today,
+  )
+  const todayDone = data.logs.filter((l) => l.status === 'realizada' && l.date === today)
   const diff = percent(overall) - percent(expected)
 
   const toggle = async (habitId: string) => {
@@ -112,6 +120,27 @@ export default function DashboardPage() {
           <span className="chip" style={{ background: 'rgb(255 255 255 / 20%)', color: '#fff' }}>
             {goals.length} metas ativas
           </span>
+        </div>
+      </section>
+
+      <section className="surface mb-4" aria-label="Agenda de hoje">
+        <div className="d-flex justify-content-between align-items-center mb-2">
+          <h2 className="section-title mb-0">Agenda de hoje</h2>
+          <Link href="/calendario" className="small fw-semibold">
+            Abrir calendário
+          </Link>
+        </div>
+        {agenda.length === 0 && todayDone.length === 0 && (
+          <p className="muted">Nada planejado para hoje. Registre ou planeje abaixo.</p>
+        )}
+        {agenda.map((l) => (
+          <ActivityItem key={l.id} l={l} showDate={l.date < today} />
+        ))}
+        {todayDone.map((l) => (
+          <ActivityItem key={l.id} l={l} />
+        ))}
+        <div className="mt-3">
+          <QuickAdd date={today} onMore={() => router.push('/calendario')} />
         </div>
       </section>
 

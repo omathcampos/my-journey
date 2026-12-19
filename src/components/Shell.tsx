@@ -7,7 +7,6 @@ import { Form } from 'react-bootstrap'
 import {
   BarChart3,
   CalendarDays,
-  Compass,
   LayoutDashboard,
   MoreHorizontal,
   Moon,
@@ -19,6 +18,7 @@ import {
   Activity,
   LogOut,
 } from 'lucide-react'
+import { Logo } from './Logo'
 import { useJourney } from '@/state/JourneyProvider'
 
 const NAV = [
@@ -32,7 +32,7 @@ const NAV = [
   { href: '/configuracoes', label: 'Configurações', short: 'Ajustes', icon: Settings },
 ]
 // Bottom bar keeps five slots; the rest live under "Mais".
-const BOTTOM = ['/', '/metas', '/atividades', '/financeiro']
+const BOTTOM = ['/', '/metas', '/calendario', '/atividades']
 
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href))
 
@@ -72,10 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <aside className="sidebar" aria-label="Navegação principal">
         <Link href="/" className="brand">
-          <span className="brand-mark">
-            <Compass size={20} />
-          </span>{' '}
-          My Journey
+          <Logo size={34} /> My Journey
         </Link>
         {NAV.map((n) => (
           <Link

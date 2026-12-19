@@ -33,6 +33,7 @@ interface Ctx {
   save: <K extends Collection>(c: K, item: Item<K>, okText?: string) => Promise<boolean>
   saveMany: <K extends Collection>(c: K, items: Item<K>[], okText?: string) => Promise<boolean>
   remove: (c: Collection, id: string, okText?: string) => Promise<boolean>
+  removeMany: (c: Collection, ids: string[], okText?: string) => Promise<boolean>
   loadExample: () => Promise<void>
   signOut: () => Promise<void>
   toasts: ToastMsg[]
@@ -71,8 +72,8 @@ export function JourneyProvider({
 
   const notify = useCallback((kind: ToastMsg['kind'], text: string) => {
     const id = newId()
-    setToasts((t) => [...t, { id, kind, text }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4500)
+    setToasts((t) => [...t.slice(-2), { id, kind, text }])
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3000)
   }, [])
 
   const reload = useCallback(async () => {
@@ -139,7 +140,7 @@ export function JourneyProvider({
   const saveMany: Ctx['saveMany'] = useCallback(
     async (c, items, okText = 'Salvo com sucesso.') => {
       try {
-        for (const item of items) await apiRef.current.upsert(c, item)
+        await apiRef.current.upsertMany(c, items)
         setData(
           (d) =>
             ({
@@ -175,6 +176,21 @@ export function JourneyProvider({
     [notify, reload],
   )
 
+  const removeMany: Ctx['removeMany'] = useCallback(
+    async (c, ids, okText = 'Excluído.') => {
+      try {
+        await apiRef.current.removeMany(c, ids)
+        await reload()
+        if (okText) notify('success', okText)
+        return true
+      } catch (e) {
+        notify('danger', `Não foi possível excluir. ${(e as Error).message}`)
+        return false
+      }
+    },
+    [notify, reload],
+  )
+
   const loadExample = useCallback(async () => {
     const ex = exampleData(new Date().getFullYear() + 1)
     try {
@@ -199,6 +215,7 @@ export function JourneyProvider({
     save,
     saveMany,
     remove,
+    removeMany,
     loadExample,
     signOut: onSignOut,
     toasts,

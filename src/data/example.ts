@@ -1,4 +1,4 @@
-import { emptyData, type Goal, type JourneyData } from '@/domain'
+import { blankActivity, emptyData, type Goal, type JourneyData } from '@/domain'
 import { newId } from './api'
 
 /**
@@ -79,5 +79,23 @@ export function exampleData(year: number): JourneyData {
   g('Financeiro', { title: 'Reserva do ano', tracking: 'financeiro', target: 10_000_00, unit: 'R$' })
   g('Profissional', { title: 'Concluir um curso', tracking: 'conclusao' })
   g('Espiritual', { title: 'Ler um livro por mês', tracking: 'quantidade', target: 12, unit: 'livros' })
+  const t = new Date()
+  const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
+  d.logs.push(
+    blankActivity(newId(), today, {
+      title: 'Devocional',
+      type: 'devocional',
+      status: 'planejada',
+      time: '06:30',
+      areaId: area('Espiritual'),
+    }),
+    blankActivity(newId(), today, {
+      title: 'Musculação',
+      type: 'treino',
+      status: 'planejada',
+      time: '18:00',
+      areaId: area('Esporte e saúde'),
+    }),
+  )
   return d
 }

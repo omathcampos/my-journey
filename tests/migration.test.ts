@@ -184,6 +184,18 @@ describe('migration 0021 journey_base', () => {
     ).toMatch(/check/)
   })
 
+  it('validates activities: type, status, time and links', async () => {
+    await as(A)
+    const ins = 'insert into public.journey_registros(data, titulo, tipo, status, hora) values'
+    expect(await fails(`${ins} ('2027-01-05','Musculação','treino','planejada','18:00')`)).toBe('')
+    expect(await fails(`${ins} ('2027-01-05','Jantar','compromisso','realizada',null)`)).toBe('')
+    expect(await fails(`${ins} ('2027-01-05','x','dança','realizada',null)`)).toMatch(/check/)
+    expect(await fails(`${ins} ('2027-01-05','x','treino','feita',null)`)).toMatch(/check/)
+    expect(await fails(`${ins} ('2027-01-05','  ','treino','realizada',null)`)).toMatch(/check/)
+    await as(B)
+    expect((await db.query('select * from public.journey_registros')).rows).toHaveLength(0)
+  })
+
   it('deleting a user removes their journey data', async () => {
     await db.exec('reset role')
     await db.query('delete from auth.users where id = $1', [A])

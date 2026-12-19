@@ -667,3 +667,176 @@ a {
     right: 16px;
   }
 }
+
+/* ---------- calendar v2 ---------- */
+.seg {
+  display: inline-flex;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 6px 14px;
+  border-radius: 9px;
+}
+.seg button.on {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow);
+}
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cal-day.sel {
+  background: var(--primary-soft);
+}
+.cal-day .num {
+  font-weight: 700;
+}
+.cal-day .more {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+.tag {
+  display: block;
+  font-size: 0.68rem;
+  border-radius: 6px;
+  padding: 1px 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.tag.plan {
+  background: transparent;
+  border: 1px dashed var(--primary);
+  color: var(--primary);
+}
+.tag.done,
+.tag.habit {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.tag.cancel {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.tag.run {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.tag.deadline {
+  background: var(--highlight-soft);
+  color: var(--highlight);
+}
+.cal-day .dots {
+  display: none;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.d {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--muted);
+}
+.d.plan {
+  background: transparent;
+  border: 1.5px solid var(--primary);
+}
+.d.done,
+.d.habit {
+  background: var(--success);
+}
+.d.run {
+  background: var(--primary);
+}
+.d.deadline {
+  background: var(--highlight);
+}
+.d.cancel {
+  background: var(--muted);
+  opacity: 0.5;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+@media (max-width: 575px) {
+  .cal {
+    gap: 3px;
+  }
+  .cal-day {
+    min-height: 54px;
+    padding: 4px;
+    align-items: center;
+  }
+  .cal-day .tags,
+  .cal-day .more {
+    display: none;
+  }
+  .cal-day .dots {
+    display: flex;
+    justify-content: center;
+  }
+}
+.week {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .week {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}
+.week-day {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 70px;
+}
+@media (min-width: 768px) {
+  .week-day {
+    min-height: 220px;
+  }
+}
+.week-day.today {
+  border-color: var(--primary);
+}
+.week-day.sel {
+  background: var(--primary-soft);
+}
+.wd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.day-panel {
+  --bs-offcanvas-bg: var(--surface);
+  --bs-offcanvas-color: var(--text);
+  --bs-offcanvas-width: min(440px, 100vw);
+}
+.btn-chip {
+  border: 0;
+  cursor: pointer;
+}

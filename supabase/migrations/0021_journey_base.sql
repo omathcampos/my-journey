@@ -57,15 +57,21 @@ create table public.journey_meta_ciclos (
   primary key (meta_id, ciclo_id)
 );
 
+-- Single source of truth for activities (workouts, appointments, devotionals…), planned or done.
 create table public.journey_registros (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   meta_id uuid references public.journey_metas (id) on delete set null,
+  area_id uuid references public.journey_areas (id) on delete set null,
   data date not null,
-  tipo text not null default 'outro' check (length(btrim(tipo)) between 1 and 40),
+  hora time,
+  titulo text not null check (length(btrim(titulo)) between 1 and 140),
+  tipo text not null default 'outro' check (tipo in ('treino', 'compromisso', 'devocional', 'estudo', 'encontro', 'outro')),
+  status text not null default 'realizada' check (status in ('planejada', 'realizada', 'cancelada')),
   duracao_min integer not null default 0 check (duracao_min >= 0),
   quantidade numeric not null default 0 check (quantidade >= 0),
   observacoes text not null default '',
+  serie_id uuid,
   criado_em timestamptz not null default now()
 );
 
@@ -138,6 +144,8 @@ create table public.journey_revisoes (
 
 create index journey_metas_user_area_idx on public.journey_metas (user_id, area_id);
 create index journey_registros_meta_data_idx on public.journey_registros (meta_id, data);
+create index journey_registros_user_data_idx on public.journey_registros (user_id, data);
+create index journey_registros_serie_idx on public.journey_registros (serie_id) where serie_id is not null;
 create index journey_corridas_user_data_idx on public.journey_corridas (user_id, data);
 create index journey_execucoes_habito_data_idx on public.journey_habito_execucoes (habito_id, data);
 create index journey_aportes_user_mes_idx on public.journey_aportes (user_id, mes);

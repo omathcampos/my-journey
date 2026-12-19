@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Button, Form, Spinner } from 'react-bootstrap'
-import { Compass } from 'lucide-react'
+import { Logo } from '@/components/Logo'
 import { LOCAL_MODE, SUPABASE_CONFIGURED, supabase } from '@/data/supabaseClient'
 import { MemoryApi } from '@/data/memoryApi'
 import { SupabaseApi } from '@/data/supabaseApi'
@@ -78,8 +78,8 @@ function LoginForm() {
   return (
     <div className="center-screen">
       <form className="surface login-card" onSubmit={submit} aria-label="Entrar">
-        <div className="brand-mark" aria-hidden>
-          <Compass size={28} />
+        <div className="d-flex justify-content-center mb-3">
+          <Logo size={56} />
         </div>
         <h1 className="h3 mb-1">My Journey</h1>
         <p className="muted mb-4">Entre com a mesma conta do Finanças.</p>

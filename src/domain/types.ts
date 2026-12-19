@@ -49,14 +49,29 @@ export interface Goal {
   cycleIds: string[]
 }
 
+export type ActivityType = 'treino' | 'compromisso' | 'devocional' | 'estudo' | 'encontro' | 'outro'
+export type ActivityStatus = 'planejada' | 'realizada' | 'cancelada'
+
+/**
+ * Single source of truth for everything the user does or plans (workouts, appointments, devotionals…).
+ * The calendar, the activities page, goal progress and the dashboard all read this same record.
+ */
 export interface LogEntry {
   id: string
   goalId: string | null
+  /** Category = an area; null when the activity has no category. */
+  areaId: string | null
   date: ISODate
-  kind: string
+  /** Optional start time, "HH:MM". */
+  time: string
+  title: string
+  type: ActivityType
+  status: ActivityStatus
   durationMin: number
   amount: number
   note: string
+  /** Shared by every occurrence of a recurring activity. */
+  seriesId: string | null
 }
 
 export interface Run {

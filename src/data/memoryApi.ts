@@ -38,7 +38,19 @@ export class MemoryApi implements Api {
       const gone = new Set(d.goals.filter((g) => g.areaId === id).map((g) => g.id))
       d.goals = d.goals.filter((g) => g.areaId !== id)
       d.areas = d.areas.filter((a) => a.parentId !== id)
-      d.logs = d.logs.map((l) => (l.goalId && gone.has(l.goalId) ? { ...l, goalId: null } : l))
+      d.logs = d.logs.map((l) => ({
+        ...l,
+        goalId: l.goalId && gone.has(l.goalId) ? null : l.goalId,
+        areaId: l.areaId === id ? null : l.areaId,
+      }))
     }
+  }
+
+  async upsertMany<K extends Collection>(collection: K, items: Item<K>[]): Promise<void> {
+    for (const item of items) await this.upsert(collection, item)
+  }
+
+  async removeMany(collection: Collection, ids: string[]): Promise<void> {
+    for (const id of ids) await this.remove(collection, id)
   }
 }

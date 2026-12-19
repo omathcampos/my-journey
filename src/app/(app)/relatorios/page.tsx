@@ -129,7 +129,7 @@ function Monthly() {
         Math.round(data.runs.filter((r) => r.date.startsWith(m)).reduce((s, r) => s + r.distanceKm, 0) * 10) /
         10,
       habitos: data.checks.filter((c) => c.date.startsWith(m)).length,
-      registros: data.logs.filter((l) => l.date.startsWith(m)).length,
+      registros: data.logs.filter((l) => l.status === 'realizada' && l.date.startsWith(m)).length,
     }))
   }, [data, cycle])
   if (!cycle)
