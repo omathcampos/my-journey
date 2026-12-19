@@ -12,7 +12,7 @@ import type { Area, Cycle } from '@/domain'
 import { useJourney } from '@/state/JourneyProvider'
 
 export default function SettingsPage() {
-  const { data, save, remove, loadExample } = useJourney()
+  const { data, save, remove, loadExample, localMode } = useJourney()
   const [cycleEdit, setCycleEdit] = useState<Cycle | 'new' | null>(null)
   const [areaEdit, setAreaEdit] = useState<Area | 'new' | null>(null)
   const [delCycle, setDelCycle] = useState<Cycle | null>(null)
@@ -120,7 +120,7 @@ export default function SettingsPage() {
         ))}
       </section>
 
-      {data.areas.length === 0 && data.goals.length === 0 && data.cycles.length === 0 && (
+      {localMode && data.areas.length === 0 && data.goals.length === 0 && data.cycles.length === 0 && (
         <section className="surface" aria-label="Dados de exemplo">
           <h2 className="section-title">Começar com um exemplo</h2>
           <p className="muted">

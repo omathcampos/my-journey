@@ -30,7 +30,7 @@ import { fmtDate, goalTargetText } from '@/components/format'
 
 export default function DashboardPage() {
   const router = useRouter()
-  const { data, cycle, loading, error, today, save, remove, loadExample } = useJourney()
+  const { data, cycle, loading, error, today, save, remove, loadExample, localMode } = useJourney()
 
   if (loading)
     return (
@@ -62,9 +62,11 @@ export default function DashboardPage() {
                 <Link href="/configuracoes" className="btn btn-primary">
                   Criar ciclo
                 </Link>
-                <Button variant="outline-secondary" onClick={() => void loadExample()}>
-                  <Sparkles size={16} className="me-1" /> Carregar exemplo
-                </Button>
+                {localMode && (
+                  <Button variant="outline-secondary" onClick={() => void loadExample()}>
+                    <Sparkles size={16} className="me-1" /> Carregar exemplo
+                  </Button>
+                )}
               </div>
             }
           />
